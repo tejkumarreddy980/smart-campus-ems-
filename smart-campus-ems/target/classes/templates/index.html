@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus EMS - Events</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar premium-glass">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>CAMPUS<span class="text-gradient">EVENT</span></span>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+            <a href="/" class="menu-item active"><i class="fa-regular fa-calendar-days"></i> Events</a>
+            <a href="/my-registrations" class="menu-item"><i class="fa-solid fa-ticket"></i> Registrations</a>
+            <a href="#" class="menu-item"><i class="fa-regular fa-clock"></i> Calendar view</a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="/admin/dashboard" class="menu-item"><i class="fa-solid fa-shield-halved"></i> Admin Portal</a>
+            <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP NAVBAR -->
+        <header class="topbar">
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <form action="/" method="GET">
+                    <input type="text" name="keyword" class="search-input" placeholder="Search events, workshops, or domains...">
+                </form>
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn"><i class="fa-regular fa-bell"></i><span class="badge">3</span></button>
+                <div class="profile-container">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8YXZhdGFyfGVufDB8fDB8fHww&ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=60" alt="User" class="avatar">
+                    <span class="user-name">Student User</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="content-wrapper">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Discover Events</h1>
+                    <p class="page-subtitle">Find and register for the latest happenings around campus.</p>
+                </div>
+                <div class="calendar-toggle">
+                    <button class="toggle-btn active"><i class="fa-solid fa-grip"></i> Grid</button>
+                    <button class="toggle-btn"><i class="fa-regular fa-calendar"></i> List</button>
+                </div>
+            </div>
+
+            <!-- FILTER CHIPS -->
+            <div class="filter-chips">
+                <a href="/" class="chip active">All</a>
+                <a href="/?keyword=Tech" class="chip">Tech</a>
+                <a href="/?keyword=Cultural" class="chip">Cultural</a>
+                <a href="/?keyword=Sports" class="chip">Sports</a>
+                <a href="/?keyword=Workshop" class="chip">Workshops</a>
+            </div>
+
+            <!-- SUCCESS MESSAGE -->
+            <div th:if="${param.success}" class="success-banner premium-glass">
+                <i class="fa-solid fa-circle-check"></i> Registration Successful! Check your Registrations tab.
+            </div>
+
+            <!-- EVENTS GRID -->
+            <div class="events-grid">
+                
+                <!-- Event Card Loop -->
+                <div th:each="event : ${events}" class="event-card premium-glass">
+                    <!-- Banner Placeholder -->
+                    <div class="card-banner">
+                        <img th:src="@{'https://source.unsplash.com/random/400x200/?' + ${event.type} + ',event,campus'}" alt="Event Banner">
+                        <span class="category-tag" th:text="${event.type}">Category</span>
+                    </div>
+                    
+                    <div class="card-content">
+                        <h3 class="event-title" th:text="${event.name}">Event Name</h3>
+                        
+                        <div class="event-meta">
+                            <span><i class="fa-regular fa-calendar"></i> <span th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy, HH:mm')}">Date</span></span>
+                            <span><i class="fa-solid fa-location-dot"></i> <span th:text="${event.location}">Venue</span></span>
+                        </div>
+                        
+                        <p class="event-desc" th:text="${#strings.abbreviate(event.description, 90)}">Card description goes here...</p>
+                        
+                        <!-- Progress Bar for Capacity -->
+                        <div class="capacity-section">
+                            <div class="capacity-labels">
+                                <span class="capacity-text">Slots Filled: <span th:text="${event.registeredCount}">0</span> / <span th:text="${event.capacity}">100</span></span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-fill" th:style="'width: ' + (${event.capacity} > 0 ? (${event.registeredCount} * 100 / ${event.capacity}) : 0) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-secondary">View Details</a>
+                            <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-primary" th:if="${event.registeredCount < event.capacity}">Register Now</a>
+                            <button class="btn btn-disabled" th:if="${event.registeredCount >= event.capacity}" disabled>Full</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- If no events found -->
+                <div th:if="${#lists.isEmpty(events)}" class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <h3>No events found.</h3>
+                    <p>Try adjusting your search or filters.</p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+com\smartcampus\ems\config\SecurityConfig.class
+com\smartcampus\ems\controller\EventController.class
+com\smartcampus\ems\model\Registration.class
+com\smartcampus\ems\controller\AdminController.class
+com\smartcampus\ems\service\EventService.class
+com\smartcampus\ems\util\DataInitializer.class
+com\smartcampus\ems\exception\GlobalExceptionHandler.class
+com\smartcampus\ems\model\Event.class
+com\smartcampus\ems\SmartCampusEmsApplication.class
+com\smartcampus\ems\repository\EventRepository.class
+com\smartcampus\ems\repository\RegistrationRepository.class
+com\smartcampus\ems\controller\EventRestController.class

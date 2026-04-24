@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="container">
+        <div class="logo">ADMIN.EMS</div>
+        <div class="nav-links">
+            <a href="/">Public View</a>
+            <a href="/logout" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <main class="container">
+    <div class="stats-grid">
+            <div class="glass" style="grid-column: span 2; padding: 1.5rem;">
+                <h3 style="margin-bottom: 1rem;">Registration Analytics</h3>
+                <canvas id="statsChart" style="max-height: 300px;"></canvas>
+            </div>
+            <div class="glass" style="display: flex; flex-direction: column; gap: 1rem; padding: 1rem;">
+                <div class="stat-item" th:each="stat : ${stats}">
+                    <p style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin:0;" th:text="${stat[0]}">Type</p>
+                    <h2 style="margin: 0.2rem 0;" th:text="${stat[1]}">0</h2>
+                </div>
+            </div>
+        </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+        <script th:inline="javascript">
+            const stats = /*[[${stats}]]*/ [];
+            const ctx = document.getElementById('statsChart').getContext('2d');
+            
+            if (stats && stats.length > 0) {
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: stats.map(s => s[0]),
+                        datasets: [{
+                            label: 'Registrations per Event Type',
+                            data: stats.map(s => s[1]),
+                            backgroundColor: 'rgba(99, 102, 241, 0.5)',
+                            borderColor: '#6366f1',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            } else {
+                ctx.font = "14px Inter";
+                ctx.fillStyle = "#94a3b8";
+                ctx.textAlign = "center";
+                ctx.fillText("No registration data available yet.", ctx.canvas.width/2, ctx.canvas.height/2);
+            }
+        </script>
+
+        <div class="glass" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Manage Events</h2>
+                <a href="/admin/events/new" class="btn btn-primary">+ Create New Event</a>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Department</th>
+                        <th>Registrations</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="event : ${events}">
+                        <td th:text="${event.name}">Event Name</td>
+                        <td th:text="${event.department}">Dept</td>
+                        <td th:text="${event.registeredCount}">0</td>
+                        <td th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">Date</td>
+                        <td>
+                            <a th:href="@{/admin/events/{id}/registrations(id=${event.id})}" style="color: var(--accent); text-decoration: none; margin-right: 1rem;">View Registrants</a>
+                            <a th:href="@{/admin/events/edit/{id}(id=${event.id})}" style="color: var(--primary); text-decoration: none; margin-right: 1rem;">Edit</a>
+                            <a th:href="@{/admin/events/delete/{id}(id=${event.id})}" style="color: var(--danger); text-decoration: none;" onclick="return confirm('Delete this event?')">Delete</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

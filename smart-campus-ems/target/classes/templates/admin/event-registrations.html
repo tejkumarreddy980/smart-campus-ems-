@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Event Registrations</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="container">
+        <div class="logo">ADMIN.EMS</div>
+        <div class="nav-links">
+            <a href="/admin/dashboard">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="glass" style="padding: 2rem;">
+            <div style="margin-bottom: 2rem;">
+                <h2 th:text="'Registrations for: ' + ${event.name}">Event Registrations</h2>
+                <p style="color: var(--text-muted);" th:text="${event.department} + ' | ' + ${#temporals.format(event.eventDate, 'dd MMM yyyy')}">Info</p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="reg : ${registrations}">
+                        <td th:text="${reg.studentName}">Name</td>
+                        <td th:text="${reg.studentEmail}">Email</td>
+                        <td th:text="${#temporals.format(reg.registrationDate, 'dd MMM yyyy HH:mm')}">Date</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(registrations)}">
+                        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2rem;">No students registered for this event yet.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Registrations - Smart Campus</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar premium-glass">
+        <div class="sidebar-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>CAMPUS<span class="text-gradient">EVENT</span></span>
+        </div>
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item"><i class="fa-solid fa-border-all"></i> Dashboard</a>
+            <a href="/" class="menu-item"><i class="fa-regular fa-calendar-days"></i> Events</a>
+            <a href="/my-registrations" class="menu-item active"><i class="fa-solid fa-ticket"></i> Registrations</a>
+            <a href="#" class="menu-item"><i class="fa-regular fa-clock"></i> Calendar view</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="/admin/dashboard" class="menu-item"><i class="fa-solid fa-shield-halved"></i> Admin Portal</a>
+            <a href="#" class="menu-item"><i class="fa-solid fa-gear"></i> Settings</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="search-container">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <form action="/" method="GET">
+                    <input type="text" name="keyword" class="search-input" placeholder="Search events...">
+                </form>
+            </div>
+            <div class="topbar-actions">
+                <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                <div class="profile-container">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=60" alt="User" class="avatar">
+                    <span class="user-name">Student User</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">My Registrations</h1>
+                    <p class="page-subtitle">Track the events you've signed up for.</p>
+                </div>
+            </div>
+
+            <div class="premium-glass" style="padding: 2.5rem; border-radius: 24px; margin-bottom: 2rem; text-align: center;">
+                <h2 style="margin-bottom: 1.5rem;">Find your tickets</h2>
+                <form action="/my-registrations" method="get" style="max-width: 500px; margin: 0 auto; display: flex; gap: 1rem;">
+                    <div class="search-container" style="flex: 1; width: auto;">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" name="email" placeholder="Enter your registered email" required class="search-input">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="flex: 0; padding: 0 2rem;">Search</button>
+                </form>
+            </div>
+
+            <div th:if="${registrations != null}" class="premium-glass" style="padding: 2rem; border-radius: 24px;">
+                <div class="table-container" style="overflow-x: auto;">
+                    <table style="border: none; margin-top: 0;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid var(--border-light);">
+                                <th style="color: var(--text-muted); font-weight: 500; padding: 1.5rem 1rem;">Event Name</th>
+                                <th style="color: var(--text-muted); font-weight: 500; padding: 1.5rem 1rem;">Date</th>
+                                <th style="color: var(--text-muted); font-weight: 500; padding: 1.5rem 1rem;">Department</th>
+                                <th style="color: var(--text-muted); font-weight: 500; padding: 1.5rem 1rem;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="reg : ${registrations}" style="border-bottom: 1px solid var(--border-light);">
+                                <td th:text="${reg.event.name}" style="padding: 1.5rem 1rem; font-weight: 600;">Event Name</td>
+                                <td th:text="${#temporals.format(reg.event.eventDate, 'dd MMM yyyy')}" style="padding: 1.5rem 1rem;">Date</td>
+                                <td th:text="${reg.event.department}" style="padding: 1.5rem 1rem;">Dept</td>
+                                <td style="padding: 1.5rem 1rem;"><span style="color: var(--teal); background: rgba(0, 201, 167, 0.1); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">Confirmed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(registrations)}" class="empty-state">
+                    <i class="fa-regular fa-calendar-xmark"></i>
+                    <h3>No registrations found.</h3>
+                    <p>Make sure you're using the email you registered with.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
